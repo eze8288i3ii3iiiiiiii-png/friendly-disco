@@ -1,0 +1,100 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>دفتر یادداشت من</title>
+<style>
+body {
+  font-family: Tahoma;
+  background: #eaf0ff;
+  padding: 20px;
+}
+.container {
+  max-width: 500px;
+  margin: auto;
+  background: white;
+  padding: 20px;
+  border-radius: 18px;
+}
+h2 { color: #304ffe; text-align:center; }
+input, textarea, button {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 13px;
+  margin: 7px 0;
+  border-radius: 10px;
+  border: 1px solid #ccc;
+  font-family: Tahoma;
+}
+textarea { height: 130px; }
+button {
+  background: #304ffe;
+  color: white;
+  border: none;
+  font-size: 16px;
+}
+.note {
+  background: #f1f4ff;
+  padding: 12px;
+  margin-top: 12px;
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+}
+.delete { background: #e53935; }
+</style>
+</head>
+<body>
+<div class="container">
+<h2>📒 دفتر یادداشت من</h2>
+<input id="title" placeholder="عنوان یادداشت">
+<textarea id="content" placeholder="یادداشت خود را بنویس..."></textarea>
+<button onclick="saveNote()">ذخیره یادداشت</button>
+<div id="notes"></div>
+</div>
+
+<script>
+let notes = JSON.parse(localStorage.getItem("notes") || "[]");
+
+function showNotes() {
+  document.getElementById("notes").innerHTML = "";
+  notes.forEach((note, i) => {
+    document.getElementById("notes").innerHTML += `
+      <div class="note">
+        <h3>${escapeHTML(note.title)}</h3>
+        <p>${escapeHTML(note.content)}</p>
+        <button class="delete" onclick="deleteNote(${i})">حذف</button>
+      </div>`;
+  });
+}
+
+function escapeHTML(s) {
+  return String(s).replace(/[&<>"']/g, c =>
+    ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function saveNote() {
+  let title = document.getElementById("title").value.trim();
+  let content = document.getElementById("content").value.trim();
+  if (!title || !content) {
+    alert("عنوان و متن را وارد کن");
+    return;
+  }
+  notes.push({title, content});
+  localStorage.setItem("notes", JSON.stringify(notes));
+  document.getElementById("title").value = "";
+  document.getElementById("content").value = "";
+  showNotes();
+}
+
+function deleteNote(i) {
+  notes.splice(i, 1);
+  localStorage.setItem("notes", JSON.stringify(notes));
+  showNotes();
+}
+
+showNotes();
+</script>
+</body>
+</html>
